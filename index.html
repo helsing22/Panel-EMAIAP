@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EMAIAP · Panel de Gestión</title>
+  <meta name="description" content="Panel de gestión del catálogo de la Empresa Municipal Agroindustrial de Aguada de Pasajeros. Demo sobre GitHub Pages, sin costo de infraestructura.">
+  <link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+
+  <!-- ============================ LOGIN ============================ -->
+  <section id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="brand-badge">EMAIAP</div>
+      <h1>Panel de Gestión</h1>
+      <p class="login-sub">Catálogo de la Empresa Municipal Agroindustrial de Aguada de Pasajeros</p>
+
+      <form id="loginForm" novalidate>
+        <label class="field">
+          <span>Usuario</span>
+          <input id="loginUser" type="text" autocomplete="username" autocapitalize="none">
+        </label>
+        <label class="field">
+          <span>Contraseña</span>
+          <input id="loginPass" type="password" autocomplete="current-password">
+        </label>
+        <p id="loginError" class="form-error" hidden>Usuario o contraseña incorrectos.</p>
+        <button class="btn btn-primary btn-block" type="submit">Entrar</button>
+      </form>
+
+      <div class="demo-hint">
+        <strong>Modo demostración</strong>
+        <span>usuario: <code>gerente</code> &nbsp;·&nbsp; contraseña: <code>emaiap2026</code></span>
+      </div>
+    </div>
+    <p class="login-foot">Demo para EMAIAP · Alojada en GitHub Pages · Sin costo de infraestructura · Sin bases de datos</p>
+  </section>
+
+  <!-- ============================ APP ============================ -->
+  <div id="app" hidden>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge small">EMAIAP</span>
+        <span class="brand-title">Panel de Gestión</span>
+      </div>
+      <div class="top-actions">
+        <span id="modePill" class="pill pill-neutral">Modo demo</span>
+        <span id="dirtyBadge" class="badge-warn" hidden>Cambios sin publicar</span>
+        <button id="btnPublish" class="btn btn-primary" type="button">Publicar cambios</button>
+        <button id="btnLogout" class="btn btn-ghost" type="button">Salir</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Secciones">
+      <button class="tab active" data-tab="productos" type="button">Productos</button>
+      <button class="tab" data-tab="categorias" type="button">Categorías</button>
+      <button class="tab" data-tab="contacto" type="button">Contacto</button>
+      <button class="tab" data-tab="ajustes" type="button">Ajustes</button>
+    </nav>
+
+    <!-- -------- Productos -------- -->
+    <main id="tabProductos" class="tab-panel">
+      <div class="toolbar">
+        <input id="qInput" class="search" type="search" placeholder="Buscar producto..." aria-label="Buscar producto">
+        <select id="filterCat" aria-label="Filtrar por categoría"></select>
+        <select id="filterStatus" aria-label="Filtrar por estado">
+          <option value="all">Todos los estados</option>
+          <option value="active">Activos</option>
+          <option value="inactive">Inactivos</option>
+        </select>
+        <button id="btnNewProduct" class="btn btn-primary" type="button">+ Nuevo producto</button>
+        <button id="btnExportJson" class="btn btn-outline" type="button">Descargar JSON</button>
+      </div>
+      <p class="summary" id="prodCount">—</p>
+
+      <div id="prodTableWrap" class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Categoría</th>
+              <th class="num">Precio</th>
+              <th>Unidad</th>
+              <th>Estado</th>
+              <th class="actions-col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="prodTableBody"></tbody>
+        </table>
+        <div id="prodEmpty" class="empty-state" hidden>No hay productos que coincidan con la búsqueda.</div>
+      </div>
+
+      <div id="prodCardsWrap" class="cards-list"></div>
+    </main>
+
+    <!-- -------- Categorías -------- -->
+    <main id="tabCategorias" class="tab-panel" hidden>
+      <div class="toolbar">
+        <p class="summary-inline">El <strong>orden</strong> es el que se muestra en la tienda. Usa las flechas para reorganizar.</p>
+        <button id="btnNewCategory" class="btn btn-primary" type="button">+ Nueva categoría</button>
+      </div>
+      <ul id="catList" class="cat-list"></ul>
+    </main>
+
+    <!-- -------- Contacto -------- -->
+    <main id="tabContacto" class="tab-panel" hidden>
+      <div class="form-card">
+        <h2>WhatsApp de pedidos</h2>
+        <p class="hint">Número al que llegan los pedidos del carrito. Formato internacional, sin “+”, espacios ni guiones (ej.: 5363515950).</p>
+        <label class="field">
+          <span>Número de WhatsApp</span>
+          <input id="whatsappInput" type="text" inputmode="numeric" placeholder="5363515950">
+        </label>
+
+        <h2>Teléfonos de la empresa</h2>
+        <div class="phone-group">
+          <h3>Teléfonos fijos</h3>
+          <div id="fijosList" class="phone-list"></div>
+          <button id="btnAddFijo" class="btn btn-outline btn-sm" type="button">+ Añadir fijo</button>
+        </div>
+        <div class="phone-group">
+          <h3>Teléfonos móviles</h3>
+          <div id="movilesList" class="phone-list"></div>
+          <button id="btnAddMovil" class="btn btn-outline btn-sm" type="button">+ Añadir móvil</button>
+        </div>
+
+        <h2>Nota de los servicios</h2>
+        <label class="field">
+          <span>Nota que acompaña a los servicios en la tienda</span>
+          <textarea id="contactNote" rows="3"></textarea>
+        </label>
+
+        <div class="form-actions">
+          <button id="btnContactSave" class="btn btn-primary" type="button">Guardar contacto</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- -------- Ajustes -------- -->
+    <main id="tabAjustes" class="tab-panel" hidden>
+
+      <div class="form-card">
+        <h2>Modo de trabajo</h2>
+        <label class="radio-line"><input type="radio" name="panelMode" id="modeDemo" value="demo" checked>
+          <span><strong>Demo</strong> — los cambios se guardan solo en este navegador. Ideal para practicar sin tocar la tienda.</span>
+        </label>
+        <label class="radio-line"><input type="radio" name="panelMode" id="modeGithub" value="github">
+          <span><strong>GitHub</strong> — los cambios se publican directamente en el repositorio de la tienda.</span>
+        </label>
+      </div>
+
+      <div class="form-card" id="ghFields">
+        <h2>Repositorio de la tienda</h2>
+        <div class="row">
+          <label class="field"><span>Propietario (usuario u organización)</span>
+            <input id="ghOwner" type="text" autocapitalize="none" placeholder="Gabrielplay79"></label>
+          <label class="field"><span>Repositorio</span>
+            <input id="ghRepo" type="text" autocapitalize="none" placeholder="Empresa-Municipal-Agroindustrial-Aguada-de-Pasajeros"></label>
+        </div>
+        <div class="row">
+          <label class="field"><span>Rama</span>
+            <input id="ghBranch" type="text" placeholder="main"></label>
+          <label class="field"><span>Ruta del catálogo (JSON)</span>
+            <input id="ghPath" type="text" placeholder="data/products.json"></label>
+        </div>
+
+        <label class="field">
+          <span>Token de acceso (fine-grained PAT)</span>
+          <input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off">
+        </label>
+        <label class="check-line"><input id="ghRemember" type="checkbox">
+          <span>Recordar el token en este dispositivo (necesario si no quieres volver a pegarlo)</span>
+        </label>
+        <p class="hint">El token se crea en GitHub: <em>Ajustes → Developer settings → Fine-grained tokens</em>. Debe dar acceso <strong>solo a este repositorio</strong> y con el permiso <strong>Contents: Read and write</strong>. Ninguna otra autorización.</p>
+
+        <div class="form-actions">
+          <button id="btnTestConn" class="btn btn-outline" type="button">Probar conexión</button>
+          <button id="btnPull" class="btn btn-outline" type="button">Cargar catálogo desde GitHub</button>
+          <button id="btnHistory" class="btn btn-outline" type="button">Ver historial de cambios</button>
+        </div>
+        <p id="connStatus" class="status" hidden></p>
+        <ul id="historyList" class="history-list" hidden></ul>
+      </div>
+
+      <div class="form-card">
+        <h2>Archivos generados por el panel</h2>
+        <p class="hint">Al publicar, el panel escribe automáticamente <code>data/products.json</code> y regenera <code>data/products.js</code> (la copia de respaldo). Así desaparece la sincronización manual entre copias.</p>
+        <div class="form-actions">
+          <button id="btnDownloadJson" class="btn btn-outline" type="button">Descargar products.json</button>
+          <button id="btnDownloadJs" class="btn btn-outline" type="button">Descargar products.js</button>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <h2>Zona de pruebas</h2>
+        <p class="hint">Restaura el catálogo de fábrica y descarta todos los cambios de esta demo.</p>
+        <div class="form-actions">
+          <button id="btnResetDemo" class="btn btn-danger" type="button">Restablecer demo</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: PRODUCTO ==================== -->
+  <div class="overlay" id="productOverlay" hidden>
+    <div class="modal">
+      <h2 id="productModalTitle">Nuevo producto</h2>
+      <form id="pfForm" novalidate>
+        <label class="field">
+          <span>Nombre del producto *</span>
+          <input id="pfName" type="text" maxlength="80">
+        </label>
+        <p class="hint id-line">Identificador: <code id="pfId"></code></p>
+
+        <div class="row">
+          <label class="field">
+            <span>Categoría *</span>
+            <select id="pfCat"></select>
+          </label>
+          <div class="field">
+            <span>Tipo de entrada</span>
+            <div class="radio-row">
+              <label class="radio-inline"><input type="radio" name="pfType" value="producto" checked> Producto</label>
+              <label class="radio-inline"><input type="radio" name="pfType" value="servicio"> Servicio</label>
+              <label class="radio-inline"><input type="radio" name="pfType" value="solicitud"> Por solicitud</label>
+            </div>
+          </div>
+        </div>
+
+        <div id="pfPriceWrap" class="row">
+          <label class="field">
+            <span id="pfPriceLabel">Precio (CUP) *</span>
+            <input id="pfPrice" type="number" step="0.01" min="0" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>Unidad de venta</span>
+            <select id="pfUnit">
+              <option value="KG">KG — kilogramo</option>
+              <option value="LIB">LIB — libra</option>
+              <option value="LIT">LIT — litro</option>
+              <option value="U">U — unidad</option>
+              <option value="Sac">Sac — saco</option>
+              <option value="otro">Otra...</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field" id="pfUnitOtherWrap" hidden>
+          <span>Otra unidad (texto corto)</span>
+          <input id="pfUnitOther" type="text" maxlength="10" placeholder="Ej.: Caja">
+        </label>
+
+        <div id="pfContactWrap" hidden>
+          <label class="field">
+            <span>Texto para solicitar el servicio</span>
+            <textarea id="pfContact" rows="2"></textarea>
+          </label>
+        </div>
+
+        <div id="pfRequestWrap" hidden>
+          <label class="field">
+            <span>Texto de la solicitud por acuerdo</span>
+            <textarea id="pfRequest" rows="2"></textarea>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Descripción (se muestra en la tarjeta de la tienda)</span>
+          <textarea id="pfDesc" rows="2" maxlength="160"></textarea>
+        </label>
+
+        <label class="check-line">
+          <input id="pfActive" type="checkbox" checked>
+          <span><strong>Activo</strong> — se muestra en la tienda</span>
+        </label>
+
+        <p id="pfError" class="form-error" hidden></p>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" id="btnProductCancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnProductSave">Guardar producto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CATEGORÍA ==================== -->
+  <div class="overlay" id="categoryOverlay" hidden>
+    <div class="modal">
+      <h2 id="catModalTitle">Nueva categoría</h2>
+      <form id="cfForm" novalidate>
+        <label class="field">
+          <span>Nombre de la categoría *</span>
+          <input id="cfName" type="text" maxlength="60">
+        </label>
+        <p class="hint id-line">Identificador: <code id="cfId"></code></p>
+        <label class="field">
+          <span>Descripción (opcional)</span>
+          <textarea id="cfDesc" rows="2" maxlength="200"></textarea>
+        </label>
+        <p id="cfError" class="form-error" hidden></p>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" id="btnCatCancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnCatSave">Guardar categoría</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMAR ==================== -->
+  <div class="overlay" id="confirmOverlay" hidden>
+    <div class="modal modal-sm">
+      <h2 id="confirmTitle">Confirmar</h2>
+      <p id="confirmText" class="confirm-text"></p>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" id="btnConfirmNo">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmYes">Sí, continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PUBLICAR ==================== -->
+  <div class="overlay" id="publishOverlay" hidden>
+    <div class="modal">
+      <h2>Publicar cambios</h2>
+      <div id="pubErrors" class="form-error-block" hidden></div>
+      <div id="pubSummary" class="pub-summary"></div>
+
+      <div id="pubDemoNote" class="info-box">
+        <strong>Estás en modo demo.</strong>
+        <p>Los cambios se guardan solo en este navegador. Descarga los archivos generados para ver exactamente lo que el panel escribiría en el repositorio, o simula una publicación.</p>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" id="btnDownloadJson2">Descargar products.json</button>
+          <button type="button" class="btn btn-primary" id="btnSimulate">Simular publicación</button>
+        </div>
+      </div>
+
+      <div id="pubGhSection" hidden>
+        <p class="hint">Se escribirá <strong>1 commit</strong> en el repositorio con: <code id="pubGhTarget"></code>, <code>data/products.js</code> y, si tiene marcadores, el catálogo embebido de <code>js/products.js</code>.</p>
+        <div class="form-actions">
+          <button type="button" class="btn btn-primary" id="btnDoPublish">Publicar en GitHub</button>
+        </div>
+      </div>
+
+      <div id="pubResult" class="status" hidden></div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" id="btnPublishClose">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/github.js"></script>
+  <script src="js/panel.js"></script>
+</body>
+</html>
