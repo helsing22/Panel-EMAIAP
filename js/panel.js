@@ -810,7 +810,7 @@
       var used = State.catalog.categories.some(function (c) { return c.id === id; });
       if (used) {
         var e2 = $("cfError");
-        e2.textContent = "Ya existe una categoría con un nombre parecido («" + id + ").";
+        e2.textContent = "Ya existe una categoría con un nombre parecido («" + id + "»).";
         e2.hidden = false;
         return;
       }
